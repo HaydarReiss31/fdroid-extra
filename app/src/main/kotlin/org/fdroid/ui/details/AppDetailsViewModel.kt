@@ -1,5 +1,6 @@
 package org.fdroid.ui.details
 
+import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mu.KotlinLogging
 import org.fdroid.UpdateChecker
 import org.fdroid.database.AppMetadata
@@ -41,6 +43,7 @@ import org.fdroid.index.v2.PackageVersion
 import org.fdroid.install.AppInstallManager
 import org.fdroid.install.InstallState
 import org.fdroid.install.InstalledAppsCache
+import org.fdroid.install.Uninstaller
 import org.fdroid.repo.RepoPreLoader
 import org.fdroid.settings.OnboardingManager
 import org.fdroid.settings.SettingsManager
@@ -168,6 +171,22 @@ constructor(
     val name = (appDetails.value as? LoadedAppDetailsItem)?.name
     val result = appInstallManager.onUninstallResult(packageName, name, activityResult)
     log.info { "Uninstall result was: $result" }
+  }
+
+  /** Uninstalls with root or Shizuku and calls [onFailure] if that did not work. */
+  @UiThread
+  fun onPrivilegedUninstall(onFailure: () -> Unit) {
+    scope.launch {
+      val error = Uninstaller.uninstall(app, packageName)
+      withContext(Dispatchers.Main) {
+        if (error == null) {
+          onUninstallResult(ActivityResult(Activity.RESULT_OK, null))
+        } else {
+          log.warn { "Privileged uninstall failed, falling back to system dialog: $error" }
+          onFailure()
+        }
+      }
+    }
   }
 
   @UiThread

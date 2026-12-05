@@ -44,4 +44,20 @@ object RootInstaller {
         "Root install error: ${e::class.java.simpleName} ${e.message}"
       }
     }
+
+  /** Uninstalls a package via `pm uninstall`. Returns null on success, otherwise an error. */
+  suspend fun uninstall(packageName: String): String? =
+    withContext(Dispatchers.IO) {
+      try {
+        val process =
+          ProcessBuilder("su", "-c", "pm uninstall $packageName").redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().readText().trim()
+        val exit = process.waitFor()
+        log.info { "Root uninstall of $packageName: exit=$exit output=$output" }
+        if (exit == 0 && output.contains("Success")) null else "Root uninstall failed: $output"
+      } catch (e: Exception) {
+        log.error(e) { "Root uninstall error: " }
+        "Root uninstall error: ${e::class.java.simpleName} ${e.message}"
+      }
+    }
 }

@@ -178,6 +178,10 @@ fun AddRepoIntroContent(
           )
         }
       }
+      SuggestedRepos { repo ->
+        val fetch = { onFetchRepo(repo.fetchUri) }
+        if (networkState.showWarningDialog) showMeteredDialog = fetch else fetch()
+      }
       var manualExpanded by rememberSaveable { mutableStateOf(isPreview) }
       Row(
         horizontalArrangement = SpaceBetween,

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.BadgedBox
@@ -358,7 +359,11 @@ fun AppDetailsHeader(
         item.mainButtonState != MainButtonState.LOADING &&
         item.mainButtonState != MainButtonState.PROGRESS)
   ) {
-    Row(horizontalArrangement = spacedBy(8.dp, CenterHorizontally), modifier = buttonLineModifier) {
+    Row(
+      horizontalArrangement = spacedBy(8.dp, CenterHorizontally),
+      verticalAlignment = CenterVertically,
+      modifier = buttonLineModifier,
+    ) {
       if (item.showOpenButton) {
         val context = LocalContext.current
         OutlinedButton(
@@ -366,6 +371,12 @@ fun AppDetailsHeader(
           modifier = Modifier.weight(1f),
         ) {
           Text(stringResource(R.string.menu_open))
+        }
+        if (item.actions.uninstallIntent != null) {
+          val uninstall = rememberUninstallAction(item)
+          IconButton(onClick = uninstall) {
+            Icon(Icons.Default.Delete, stringResource(R.string.menu_uninstall))
+          }
         }
       }
       if (item.mainButtonState != MainButtonState.NONE) {

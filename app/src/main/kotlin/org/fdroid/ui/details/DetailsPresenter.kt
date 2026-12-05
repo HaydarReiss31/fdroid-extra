@@ -219,6 +219,7 @@ fun DetailsPresenter(
         checkUserConfirmation = viewModel::checkUserConfirmation,
         cancelInstall = viewModel::cancelInstall,
         onUninstallResult = viewModel::onUninstallResult,
+        onPrivilegedUninstall = viewModel::onPrivilegedUninstall,
         onRepoChanged = viewModel::onRepoChanged,
         onPreferredRepoChanged = viewModel::onPreferredRepoChanged,
         onNotWarnWhenMetered = viewModel::onNotWarnWhenMetered,

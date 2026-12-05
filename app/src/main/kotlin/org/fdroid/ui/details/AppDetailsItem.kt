@@ -259,6 +259,8 @@ data class AppDetailsActions(
   val uninstallIntent: Intent? = null,
   val launchIntent: Intent? = null,
   val shareIntent: Intent? = null,
+  /** Uninstalls with root or Shizuku. Calls the lambda if that failed, so the caller can fall back. */
+  val onPrivilegedUninstall: (onFailure: () -> Unit) -> Unit = { it() },
 )
 
 data class VersionItem(

@@ -88,4 +88,37 @@ object ShizukuInstaller {
         "Shizuku install error: ${cause::class.java.simpleName} ${cause.message}"
       }
     }
+
+  /** Uninstalls a package via `pm uninstall`. Returns null on success, otherwise an error. */
+  suspend fun uninstall(packageName: String): String? =
+    withContext(Dispatchers.IO) {
+      try {
+        if (!Shizuku.pingBinder()) return@withContext "Shizuku is not running"
+        if (!hasPermission() && !requestPermission()) {
+          return@withContext "Shizuku permission denied"
+        }
+        val method =
+          Shizuku::class
+            .java
+            .getDeclaredMethod(
+              "newProcess",
+              Array<String>::class.java,
+              Array<String>::class.java,
+              String::class.java,
+            )
+        method.isAccessible = true
+        val cmd = arrayOf("sh", "-c", "pm uninstall $packageName")
+        val process = method.invoke(null, cmd, null, null) as Process
+        val output = process.inputStream.bufferedReader().readText().trim()
+        val error = process.errorStream.bufferedReader().readText().trim()
+        val exit = process.waitFor()
+        log.info { "Shizuku uninstall of $packageName: exit=$exit output=$output error=$error" }
+        if (exit == 0 && output.contains("Success")) null
+        else "Shizuku uninstall failed: $output $error".trim()
+      } catch (e: Exception) {
+        val cause = e.cause ?: e
+        log.error(e) { "Shizuku uninstall error: " }
+        "Shizuku uninstall error: ${cause::class.java.simpleName} ${cause.message}"
+      }
+    }
 }
